@@ -68,8 +68,7 @@ export default async function HomePage() {
             <section className="flex flex-col gap-5">
                 <h2 className="text-primary font-medium">Writing</h2>
                 <span className="text-pretty text-neutral">
-                    Every now and then I write about the bugs that bit me, so they don&apos;t bite
-                    you.{' '}
+                    Every now and then I write about the bugs that bit me.{' '}
                     <Link
                         className="font-bold underline"
                         aria-label="read my writing"
