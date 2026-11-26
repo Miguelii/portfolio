@@ -67,6 +67,21 @@ export type Slug = {
     source?: string
 }
 
+export type CoolProjectsSection = {
+    _id: string
+    _type: 'coolProjectsSection'
+    _createdAt: string
+    _updatedAt: string
+    _rev: string
+    projects?: Array<{
+        name?: string
+        description?: string
+        url?: string
+        _type: 'project'
+        _key: string
+    }>
+}
+
 export type AboutSection = {
     _id: string
     _type: 'aboutSection'
@@ -215,6 +230,7 @@ export type AllSanitySchemaTypes =
     | WritingPost
     | Code
     | Slug
+    | CoolProjectsSection
     | AboutSection
     | SanityImagePaletteSwatch
     | SanityImagePalette
