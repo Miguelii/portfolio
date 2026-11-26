@@ -7,7 +7,7 @@ vi.mock('@/sanity/lib/client', () => ({
     sanityClientFetch: (...args: unknown[]) => mockSanityClientFetch(...args),
 }))
 
-vi.mock('@/sanity/queries/about-parahraph.groq', () => ({
+vi.mock('@/sanity/queries/about-section.groq', () => ({
     ABOUT_SECTION_GROQ: 'mock-about-query',
 }))
 

@@ -6,10 +6,6 @@ import { Logger } from '@/lib/logger'
 import { SanityService } from '@/sanity/lib/sanity-service'
 import { getAboutSection } from '@/sanity/api/get-about-section'
 import type { AboutSectionDTO } from '@/sanity/api/get-about-section'
-import { getLandingSection } from '@/sanity/api/get-landing-section'
-import type { LandingSectionDTO } from '@/sanity/api/get-landing-section'
-import { getWorkExperienceSection } from '@/sanity/api/get-work-experience-section'
-import type { WorkExperienceSectionDTO } from '@/sanity/api/get-work-experience-section'
 
 export const dynamic = 'force-static'
 
@@ -50,54 +46,12 @@ const buildAboutSection = Effect.fn('buildAboutSection')(function* (about: About
     return `## About\n\n${text}`
 })
 
-const buildExperienceSection = Effect.fn('buildExperienceSection')(function* (
-    experience: WorkExperienceSectionDTO
-) {
-    if (!experience?.items?.length) return ''
-
-    const items = yield* Effect.forEach(experience.items, (item) =>
-        Effect.gen(function* () {
-            const lines: string[] = [`### ${item.company}`]
-            if (item.totalTime) lines.push(item.totalTime)
-
-            for (const position of item.positions) {
-                const timeLabel = position.timeLabel ? ` (${position.timeLabel})` : ''
-                lines.push(`\n**${position.jobTitle}**${timeLabel}`)
-
-                if (position.achievements?.length) {
-                    const achievements = yield* Effect.forEach(
-                        position.achievements,
-                        (achievement) => blocksToText(achievement.text)
-                    )
-                    for (const text of achievements) {
-                        if (text) lines.push(`- ${text}`)
-                    }
-                }
-            }
-
-            return lines.join('\n')
-        })
-    )
-
-    return `## Work Experience\n\n${items.join('\n\n')}`
-})
-
-const buildLlmsTxt = Effect.fn('buildLlmsTxt')(function* (
-    landing: LandingSectionDTO,
-    about: AboutSectionDTO,
-    experience: WorkExperienceSectionDTO
-) {
-    const title = landing?.title
-    const subtitle = landing?.subtitle
-
+const buildLlmsTxt = Effect.fn('buildLlmsTxt')(function* (about: AboutSectionDTO) {
     const aboutSection = yield* buildAboutSection(about)
-    const experienceSection = yield* buildExperienceSection(experience)
 
     const sections = [
         '# Miguel Goncalves - Full-Stack Software Engineer',
-        `${title} - ${subtitle}`,
         aboutSection,
-        experienceSection,
         `## Links\n\n${LINKS.map((l) => `- ${l}`).join('\n')}`,
         `## Technologies\n\n${TECHNOLOGIES.join(', ')}`,
     ].filter(Boolean)
@@ -108,12 +62,9 @@ const buildLlmsTxt = Effect.fn('buildLlmsTxt')(function* (
 export async function GET(): Promise<Response> {
     return Effect.runPromise(
         Effect.gen(function* () {
-            const [landing, about, experience] = yield* Effect.all(
-                [getLandingSection, getAboutSection, getWorkExperienceSection],
-                { concurrency: 'unbounded' }
-            )
+            const about = yield* getAboutSection
 
-            const content = yield* buildLlmsTxt(landing, about, experience)
+            const content = yield* buildLlmsTxt(about)
 
             return new Response(content, {
                 headers: { 'Content-Type': 'text/plain; charset=utf-8' },

@@ -6,6 +6,6 @@
         "tools/oxlint/anti-slop/index.ts",
         "tools/oxlint/anti-slop/effect/index.ts"
     ],
-    "ignoreDependencies": ["raw-loader", "sharp"],
+    "ignoreDependencies": ["sharp"],
     "ignore": ["src/sanity/generated/**", "tools/oxlint/anti-slop/**"]
 }

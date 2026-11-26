@@ -17,18 +17,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority: 1,
         },
         {
-            url: `${WEBSITE_URL}/cooler-version`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-        {
-            url: `${WEBSITE_URL}/cooler-version/privacy-notice`,
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
-            priority: 0.3,
-        },
-        {
             url: `${WEBSITE_URL}/writing`,
             lastModified: new Date(),
             changeFrequency: 'weekly',

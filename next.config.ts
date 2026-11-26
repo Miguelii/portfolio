@@ -4,50 +4,18 @@ import type { NextConfig } from 'next'
 loadSystemEnvs()
 
 const nextConfig: NextConfig = {
-    turbopack: {
-        rules: {
-            '*.glsl': {
-                loaders: ['raw-loader'],
-                as: '*.js',
-            },
-        },
-    },
     reactCompiler: true,
     experimental: {
-        viewTransition: true,
         optimizePackageImports: [
-            'motion',
-            'three',
-            '@radix-ui/react-hover-card',
-            '@react-three/drei',
-            '@react-three/fiber',
-            '@react-three/rapier',
-            'meshline',
             'jiti',
-            'lenis',
             '@portabletext/react',
             '@sanity/vision',
             'next-sanity',
             'sanity',
-            'usehooks-ts',
         ],
         inlineCss: true,
     },
     images: {
-        qualities: [25, 50, 75, 100],
-        remotePatterns: [
-            {
-                hostname: 'api.microlink.io',
-            },
-        ],
-        localPatterns: [
-            {
-                pathname: '/assets/**',
-            },
-            {
-                pathname: '/models/**',
-            },
-        ],
         minimumCacheTTL: 31536000, // 365 days
     },
     headers() {

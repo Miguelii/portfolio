@@ -7,49 +7,18 @@ export const SANITY_QUERY_REVALIDATE_TIME = 2592000 // 30 days in seconds
 export const SANITY_QUERY_REVALIDATE_KEY = 'sanity-query-revalidate-key' as const
 
 /** Document types that should be singletons (only one instance allowed) */
-const SINGLETONS = new Set([
-    'aboutSection',
-    'landingSection',
-    'privacyNoticeSection',
-    'workExperienceSection',
-])
+const SINGLETONS = new Set(['aboutSection'])
 
 // https://www.sanity.io/docs/structure-builder-cheat-sheet
 export const structure: StructureResolver = (S) =>
     S.list()
         .title('Content')
         .items([
-            // Singleton: Landing Section
-            S.listItem()
-                .title('Landing Section')
-                .id('landingSection')
-                .child(S.document().schemaType('landingSection').documentId('landingSection')),
-
             // Singleton: About Section
             S.listItem()
                 .title('About Section')
                 .id('aboutSection')
                 .child(S.document().schemaType('aboutSection').documentId('aboutSection')),
-
-            // Singleton: Work Experience Section
-            S.listItem()
-                .title('Work Experience Section')
-                .id('workExperienceSection')
-                .child(
-                    S.document()
-                        .schemaType('workExperienceSection')
-                        .documentId('workExperienceSection')
-                ),
-
-            // Singleton: Privacy Notice Section
-            S.listItem()
-                .title('Privacy Notice Section')
-                .id('privacyNoticeSection')
-                .child(
-                    S.document()
-                        .schemaType('privacyNoticeSection')
-                        .documentId('privacyNoticeSection')
-                ),
 
             S.divider(),
 

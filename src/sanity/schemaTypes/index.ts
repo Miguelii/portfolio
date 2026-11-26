@@ -1,18 +1,7 @@
 import { type SchemaTypeDefinition } from 'sanity'
+import { aboutSectionType } from '@/sanity/schemaTypes/about-section'
 import { writingPostType } from '@/sanity/schemaTypes/writing-post'
-import {
-    aboutSectionType,
-    landingSectionType,
-    privacyNoticeSectionType,
-    workExperienceSectionType,
-} from './home-content'
 
 export const schema = {
-    types: [
-        aboutSectionType,
-        landingSectionType,
-        privacyNoticeSectionType,
-        workExperienceSectionType,
-        writingPostType,
-    ],
+    types: [aboutSectionType, writingPostType],
 } satisfies { types: SchemaTypeDefinition[] }

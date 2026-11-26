@@ -7,20 +7,7 @@ vi.mock('@/components/structured-data', () => ({
     WebSiteSchema: () => <script id="website-schema" type="application/ld+json" />,
 }))
 
-vi.mock('@/lib/constants', () => ({
-    BAND_CARD_MODEL_URL: '/models/card.glb',
-}))
-
 describe('HeadMetadata', () => {
-    it('should render preload link for GLB model', () => {
-        render(<HeadMetadata />)
-        const preload = document.querySelector('#preload-glb-model')
-        expect(preload).toBeInTheDocument()
-        expect(preload).toHaveAttribute('rel', 'preload')
-        expect(preload).toHaveAttribute('as', 'fetch')
-        expect(preload).toHaveAttribute('href', '/models/card.glb')
-    })
-
     it('should render PersonSchema', () => {
         render(<HeadMetadata />)
         expect(document.querySelector('#person-schema')).toBeInTheDocument()

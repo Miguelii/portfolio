@@ -1,11 +1,6 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import {
-    PersonSchema,
-    WebSiteSchema,
-    BreadcrumbSchema,
-    ProfilePageSchema,
-} from '@/components/structured-data'
+import { PersonSchema, WebSiteSchema, BreadcrumbSchema } from '@/components/structured-data'
 
 vi.mock('@/env/client', () => ({
     ClientEnv: {
@@ -73,17 +68,5 @@ describe('BreadcrumbSchema', () => {
         expect(data.itemListElement[0].name).toBe('Home')
         expect(data.itemListElement[1].position).toBe(2)
         expect(data.itemListElement[1].name).toBe('Privacy')
-    })
-})
-
-describe('ProfilePageSchema', () => {
-    it('should render profile page JSON-LD', () => {
-        const { container } = render(<ProfilePageSchema />)
-        const script = container.querySelector('#profile-schema')
-        const data = JSON.parse(script?.innerHTML ?? '{}')
-
-        expect(data['@type']).toBe('ProfilePage')
-        expect(data.mainEntity['@type']).toBe('Person')
-        expect(data.mainEntity.name).toBe('Miguel Gonçalves')
     })
 })

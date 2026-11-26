@@ -86,24 +86,3 @@ export function BreadcrumbSchema({
         />
     )
 }
-
-export function ProfilePageSchema() {
-    const profileSchema = {
-        '@context': 'https://schema.org',
-        '@type': 'ProfilePage',
-        mainEntity: {
-            '@type': 'Person',
-            name: 'Miguel Gonçalves',
-            jobTitle: 'Full-Stack Software Engineer',
-            url: WEBSITE_URL,
-        },
-    }
-
-    return (
-        <script
-            id="profile-schema"
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(profileSchema) }}
-        />
-    )
-}

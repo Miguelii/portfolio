@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { ABOUT_SECTION_GROQ } from '@/sanity/queries/about-parahraph.groq'
+import { ABOUT_SECTION_GROQ } from '@/sanity/queries/about-section.groq'
 import type { AboutSection } from '@/sanity/generated/sanity.types'
 import type { PortableTextBlock } from '@portabletext/react'
 import { Effect } from 'effect'

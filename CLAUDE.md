@@ -1,14 +1,12 @@
 # CLAUDE.md
 
-Personal dev portfolio built with Next.js. Showcases work experience, projects, and freelance clients with 3D graphics and smooth animations.
+Personal dev portfolio built with Next.js: a minimal homepage plus a `/writing` blog, with content managed in Sanity.
 
 ## Architecture
 
 - **App Router** with Server Components by default; Client Components only where interactivity is needed
-- **Route groups**: `(public)` for the site, `(sanity)` for the embedded Studio at `/studio`
+- **Routes**: `/` (homepage), `/writing` and `/writing/[slug]` (blog), and the `(sanity)` route group for the embedded Studio at `/studio`
 - **Static generation** with revalidation; one on-demand revalidation API route (`api/revalidateContent`) plus an `llms.txt` route handler
-- **3D rendering**: Band component uses Three.js + Rapier physics + GLSL shaders (`.glsl` files loaded via raw-loader in Turbopack config)
-- **Animations**: scroll-triggered via Motion library; static variants live in `*-animations.ts` constants per section, with stateful animation logic in custom hooks (e.g. preloader)
 - **Environment**: validated at runtime via Zod schemas in `src/env/client.ts` and `src/env/server.ts`
 
 ## Sanity CMS
@@ -26,7 +24,7 @@ The typegen config lives in `sanity.cli.ts` under the `typegen` key. Never edit 
 
 ### Singletons
 
-Some document types are singletons (only one instance allowed). Configured in `src/sanity/lib/constants.ts` via the Structure Builder. Current singletons: `aboutSection`, `landingSection`, `privacyNoticeSection`.
+Some document types are singletons (only one instance allowed). Configured in `src/sanity/lib/constants.ts` via the Structure Builder. Current singletons: `aboutSection`. The other document type is `writingPost`.
 
 ### Adding a new content type
 
@@ -35,10 +33,10 @@ Some document types are singletons (only one instance allowed). Configured in `s
 3. If singleton, add the name to the `SINGLETONS` set and add a `S.listItem()` entry in `src/sanity/lib/constants.ts`
 4. Create a GROQ query file in `src/sanity/queries/<name>.groq.ts` exporting a GROQ string constant (see existing files for examples)
 5. Create a data fetching file in `src/sanity/api/get-<name>.ts` that:
-   - Exports a query result type named `<SchemaName>DTO` (e.g. `LandingSectionDTO`, `AboutSectionDTO`) derived from the generated Sanity types
+   - Exports a query result type named `<SchemaName>DTO` (e.g. `AboutSectionDTO`) derived from the generated Sanity types
    - **NEVER use raw types** (e.g. `title: string`) in query result types — always reference the generated types (e.g. `title: MySection['title']`). The only exception is `PortableTextBlock[]` from `@portabletext/react` for rich text fields, and `_key` mapped to `id` which stays as `string`
    - Exports an async function that calls `sanityClientFetch<T>()` wrapped in `tryCatch()`, returning `data ?? null`
-   - See `get-about-section.ts` or `get-landing-section.ts` as reference
+   - See `get-about-section.ts` or `get-writing-posts.ts` as reference
 
 ### Rich text
 
