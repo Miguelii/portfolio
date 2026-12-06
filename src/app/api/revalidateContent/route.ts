@@ -2,7 +2,7 @@ import { ServerEnv } from '@/env/server'
 import { HOME_PAGE_URL } from '@/lib/constants'
 import { DataDefaultTaggedError } from '@/lib/data-tagged-errors'
 import { Logger } from '@/lib/logger'
-import { SANITY_QUERY_REVALIDATE_KEY } from '@/sanity/lib/constants'
+import { SANITY_CACHE_TAG } from '@/sanity/lib/config'
 import { Effect } from 'effect'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { type NextRequest, NextResponse } from 'next/server'
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
             }
 
-            revalidateTag(SANITY_QUERY_REVALIDATE_KEY, 'max')
+            revalidateTag(SANITY_CACHE_TAG, 'max')
             revalidatePath(HOME_PAGE_URL, 'layout')
 
             return NextResponse.json({ status: 200 })

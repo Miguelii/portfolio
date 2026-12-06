@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { runSanityService } from '@/sanity/lib/sanity-service'
+import { SanityRuntime } from '@/sanity/lib/sanity-service'
 
 const mockSanityClientFetch = vi.fn()
 
-vi.mock('@/sanity/lib/client', () => ({
-    sanityClientFetch: (...args: unknown[]) => mockSanityClientFetch(...args),
+vi.mock('next-sanity', () => ({
+    createClient: () => ({
+        fetch: (...args: unknown[]) => mockSanityClientFetch(...args),
+    }),
 }))
 
 vi.mock('@/sanity/queries/about-section.groq', () => ({
@@ -28,17 +30,21 @@ describe('getAboutSection', () => {
         mockSanityClientFetch.mockResolvedValue(mockData)
 
         const { getAboutSection } = await import('@/sanity/api/get-about-section')
-        const result = await runSanityService(getAboutSection)
+        const result = await SanityRuntime.runPromise(getAboutSection)
 
         expect(result).toEqual(mockData)
-        expect(mockSanityClientFetch).toHaveBeenCalledWith('mock-about-query', {})
+        expect(mockSanityClientFetch).toHaveBeenCalledWith(
+            'mock-about-query',
+            {},
+            expect.anything()
+        )
     })
 
     it('should return null when fetch returns null', async () => {
         mockSanityClientFetch.mockResolvedValue(null)
 
         const { getAboutSection } = await import('@/sanity/api/get-about-section')
-        const result = await runSanityService(getAboutSection)
+        const result = await SanityRuntime.runPromise(getAboutSection)
 
         expect(result).toBeNull()
     })
@@ -48,7 +54,7 @@ describe('getAboutSection', () => {
 
         const { getAboutSection } = await import('@/sanity/api/get-about-section')
         const { Logger } = await import('@/lib/logger')
-        const result = await runSanityService(getAboutSection)
+        const result = await SanityRuntime.runPromise(getAboutSection)
 
         expect(result).toBeNull()
         expect(Logger).toHaveBeenCalledWith(

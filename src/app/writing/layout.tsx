@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 import { Instrument_Serif } from 'next/font/google'
 
 // Serif italic used for inline emphasis in posts, loaded only for /writing

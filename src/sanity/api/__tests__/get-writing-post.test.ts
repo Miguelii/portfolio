@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { runSanityService } from '@/sanity/lib/sanity-service'
+import { SanityRuntime } from '@/sanity/lib/sanity-service'
 
 const mockSanityClientFetch = vi.fn()
 
-vi.mock('@/sanity/lib/client', () => ({
-    sanityClientFetch: (...args: unknown[]) => mockSanityClientFetch(...args),
+vi.mock('next-sanity', () => ({
+    createClient: () => ({
+        fetch: (...args: unknown[]) => mockSanityClientFetch(...args),
+    }),
 }))
 
 vi.mock('@/sanity/queries/writing-post.groq', () => ({
@@ -33,19 +35,21 @@ describe('getWritingPost', () => {
         mockSanityClientFetch.mockResolvedValue(mockData)
 
         const { getWritingPost } = await import('@/sanity/api/get-writing-post')
-        const result = await runSanityService(getWritingPost('dont-cache-your-failures'))
+        const result = await SanityRuntime.runPromise(getWritingPost('dont-cache-your-failures'))
 
         expect(result).toEqual(mockData)
-        expect(mockSanityClientFetch).toHaveBeenCalledWith('mock-writing-post-query', {
-            slug: 'dont-cache-your-failures',
-        })
+        expect(mockSanityClientFetch).toHaveBeenCalledWith(
+            'mock-writing-post-query',
+            { slug: 'dont-cache-your-failures' },
+            expect.anything()
+        )
     })
 
     it('should return null when the post does not exist', async () => {
         mockSanityClientFetch.mockResolvedValue(null)
 
         const { getWritingPost } = await import('@/sanity/api/get-writing-post')
-        const result = await runSanityService(getWritingPost('missing'))
+        const result = await SanityRuntime.runPromise(getWritingPost('missing'))
 
         expect(result).toBeNull()
     })
@@ -55,7 +59,7 @@ describe('getWritingPost', () => {
 
         const { getWritingPost } = await import('@/sanity/api/get-writing-post')
         const { Logger } = await import('@/lib/logger')
-        const result = await runSanityService(getWritingPost('dont-cache-your-failures'))
+        const result = await SanityRuntime.runPromise(getWritingPost('dont-cache-your-failures'))
 
         expect(result).toBeNull()
         expect(Logger).toHaveBeenCalledWith(

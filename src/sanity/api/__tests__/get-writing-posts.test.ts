@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { runSanityService } from '@/sanity/lib/sanity-service'
+import { SanityRuntime } from '@/sanity/lib/sanity-service'
 
 const mockSanityClientFetch = vi.fn()
 
-vi.mock('@/sanity/lib/client', () => ({
-    sanityClientFetch: (...args: unknown[]) => mockSanityClientFetch(...args),
+vi.mock('next-sanity', () => ({
+    createClient: () => ({
+        fetch: (...args: unknown[]) => mockSanityClientFetch(...args),
+    }),
 }))
 
 vi.mock('@/sanity/queries/writing-posts.groq', () => ({
@@ -33,17 +35,21 @@ describe('getWritingPosts', () => {
         mockSanityClientFetch.mockResolvedValue(mockData)
 
         const { getWritingPosts } = await import('@/sanity/api/get-writing-posts')
-        const result = await runSanityService(getWritingPosts)
+        const result = await SanityRuntime.runPromise(getWritingPosts)
 
         expect(result).toEqual(mockData)
-        expect(mockSanityClientFetch).toHaveBeenCalledWith('mock-writing-posts-query', {})
+        expect(mockSanityClientFetch).toHaveBeenCalledWith(
+            'mock-writing-posts-query',
+            {},
+            expect.anything()
+        )
     })
 
     it('should return an empty list when fetch returns null', async () => {
         mockSanityClientFetch.mockResolvedValue(null)
 
         const { getWritingPosts } = await import('@/sanity/api/get-writing-posts')
-        const result = await runSanityService(getWritingPosts)
+        const result = await SanityRuntime.runPromise(getWritingPosts)
 
         expect(result).toEqual([])
     })
@@ -53,7 +59,7 @@ describe('getWritingPosts', () => {
 
         const { getWritingPosts } = await import('@/sanity/api/get-writing-posts')
         const { Logger } = await import('@/lib/logger')
-        const result = await runSanityService(getWritingPosts)
+        const result = await SanityRuntime.runPromise(getWritingPosts)
 
         expect(result).toEqual([])
         expect(Logger).toHaveBeenCalledWith(

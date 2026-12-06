@@ -1,12 +1,5 @@
-import { clsx } from 'clsx'
-import type { ClassValue } from 'clsx'
-import { twMerge } from 'tailwind-merge'
 import type { PortableTextBlock } from '@portabletext/react'
 import { HOME_PAGE_URL, WORK_START_MONTH, WORK_START_YEAR } from '@/lib/constants'
-
-export function cn(...inputs: ClassValue[]) {
-    return twMerge(clsx(inputs))
-}
 
 export const normalizePath = (path: string) => path.replace(/\/$/, '') || HOME_PAGE_URL
 

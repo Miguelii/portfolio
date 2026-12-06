@@ -4,10 +4,10 @@ import { ClientEnv } from '@/env/client'
 import { BreadcrumbSchema } from '@/components/structured-data'
 import { AuthorHeader } from '@/components/author-header'
 import { getWritingPosts } from '@/sanity/api/get-writing-posts'
-import { runSanityService } from '@/sanity/lib/sanity-service'
+import { SanityRuntime } from '@/sanity/lib/sanity-service'
 import { formatLongDate } from '@/lib/utils'
 
-// sanityClientFetch controls the revalidate time
+// SanityService controls the revalidate time
 export const dynamic = 'force-static'
 
 const PATH = '/writing'
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 }
 
 export default async function WritingPage() {
-    const posts = await runSanityService(getWritingPosts)
+    const posts = await SanityRuntime.runPromise(getWritingPosts)
 
     return (
         <>

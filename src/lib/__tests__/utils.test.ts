@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { cn, normalizePath } from '@/lib/utils'
+import { cn } from 'cn'
+import { normalizePath } from '@/lib/utils'
 
 describe('utils', () => {
     describe('cn', () => {

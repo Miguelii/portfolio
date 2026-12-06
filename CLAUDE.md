@@ -11,7 +11,7 @@ Personal dev portfolio built with Next.js: a minimal homepage plus a `/writing` 
 
 ## Sanity CMS
 
-Content is managed via an embedded Sanity Studio at `/studio`. Data is fetched server-side with GROQ and cached with 1h revalidation.
+Content is managed via an embedded Sanity Studio at `/studio`. Data is fetched server-side with GROQ through `SanityService` (`src/sanity/lib/sanity-service.ts`) and cached for 30 days under one cache tag (`src/sanity/lib/config.ts`); publishing in Sanity calls `api/revalidateContent`, which invalidates that tag.
 
 ### Type generation
 
@@ -24,18 +24,18 @@ The typegen config lives in `sanity.cli.ts` under the `typegen` key. Never edit 
 
 ### Singletons
 
-Some document types are singletons (only one instance allowed). Configured in `src/sanity/lib/constants.ts` via the Structure Builder. Current singletons: `aboutSection`. The other document type is `writingPost`.
+Some document types are singletons (only one instance allowed). Listed once in `SINGLETONS` (`src/sanity/singletons.ts`); the Studio structure (`src/sanity/structure.ts`) and the GROQ queries read their ids from there. Current singletons: `aboutSection`, `coolProjectsSection`. The other document type is `writingPost`.
 
 ### Adding a new content type
 
 1. Define the schema in `src/sanity/schemaTypes/index.ts` and add it to the `types` array
 2. **MANDATORY**: Run `npm run generate:types` immediately after defining/changing a schema — the API and query files depend on the generated types and will fail without this step
-3. If singleton, add the name to the `SINGLETONS` set and add a `S.listItem()` entry in `src/sanity/lib/constants.ts`
+3. If singleton, add an entry to `SINGLETONS` in `src/sanity/singletons.ts` and use its `id` in the query
 4. Create a GROQ query file in `src/sanity/queries/<name>.groq.ts` exporting a GROQ string constant (see existing files for examples)
 5. Create a data fetching file in `src/sanity/api/get-<name>.ts` that:
    - Exports a query result type named `<SchemaName>DTO` (e.g. `AboutSectionDTO`) derived from the generated Sanity types
    - **NEVER use raw types** (e.g. `title: string`) in query result types — always reference the generated types (e.g. `title: MySection['title']`). The only exception is `PortableTextBlock[]` from `@portabletext/react` for rich text fields, and `_key` mapped to `id` which stays as `string`
-   - Exports an async function that calls `sanityClientFetch<T>()` wrapped in `tryCatch()`, returning `data ?? null`
+   - Exports an Effect that calls `SanityService.fetch<T>()`, maps the result to `data ?? null` and logs and recovers from errors with `Effect.catchAll`
    - See `get-about-section.ts` or `get-writing-posts.ts` as reference
 
 ### Rich text

@@ -3,7 +3,8 @@ import { toPlainText } from '@portabletext/react'
 import type { PortableTextBlock } from '@portabletext/react'
 import { ClientEnv } from '@/env/client'
 import { Logger } from '@/lib/logger'
-import { SanityService } from '@/sanity/lib/sanity-service'
+import { replaceTextWithWorkYears } from '@/lib/utils'
+import { SanityRuntime } from '@/sanity/lib/sanity-service'
 import { getAboutSection } from '@/sanity/api/get-about-section'
 import type { AboutSectionDTO } from '@/sanity/api/get-about-section'
 
@@ -38,7 +39,9 @@ const blocksToText = Effect.fn('blocksToText')(function* (blocks: PortableTextBl
 const buildAboutSection = Effect.fn('buildAboutSection')(function* (about: AboutSectionDTO) {
     if (!about?.paragraphs?.length) return ''
 
-    const paragraphs = yield* Effect.forEach(about.paragraphs, (p) => blocksToText(p.text))
+    const paragraphs = yield* Effect.forEach(about.paragraphs, (p) =>
+        blocksToText(replaceTextWithWorkYears(p.text))
+    )
 
     const text = paragraphs.filter(Boolean).join('\n\n')
 
@@ -60,7 +63,7 @@ const buildLlmsTxt = Effect.fn('buildLlmsTxt')(function* (about: AboutSectionDTO
 })
 
 export async function GET(): Promise<Response> {
-    return Effect.runPromise(
+    return SanityRuntime.runPromise(
         Effect.gen(function* () {
             const about = yield* getAboutSection
 
@@ -70,7 +73,6 @@ export async function GET(): Promise<Response> {
                 headers: { 'Content-Type': 'text/plain; charset=utf-8' },
             })
         }).pipe(
-            Effect.provide(SanityService.Default),
             Effect.catchAllDefect((defect) => {
                 Logger({
                     level: 'error',

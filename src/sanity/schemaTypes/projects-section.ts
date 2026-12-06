@@ -1,6 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 
-export const coolProjectsSectionType = defineType({
+export const projectsSectionType = defineType({
     name: 'coolProjectsSection',
     title: 'Cool Projects Section',
     type: 'document',

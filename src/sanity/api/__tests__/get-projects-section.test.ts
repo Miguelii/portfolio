@@ -1,21 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { runSanityService } from '@/sanity/lib/sanity-service'
+import { SanityRuntime } from '@/sanity/lib/sanity-service'
 
 const mockSanityClientFetch = vi.fn()
 
-vi.mock('@/sanity/lib/client', () => ({
-    sanityClientFetch: (...args: unknown[]) => mockSanityClientFetch(...args),
+vi.mock('next-sanity', () => ({
+    createClient: () => ({
+        fetch: (...args: unknown[]) => mockSanityClientFetch(...args),
+    }),
 }))
 
-vi.mock('@/sanity/queries/cool-projects-section.groq', () => ({
-    COOL_PROJECTS_SECTION_GROQ: 'mock-cool-projects-query',
+vi.mock('@/sanity/queries/projects-section.groq', () => ({
+    PROJECTS_SECTION_GROQ: 'mock-projects-query',
 }))
 
 vi.mock('@/lib/logger', () => ({
     Logger: vi.fn(),
 }))
 
-describe('getCoolProjectsSection', () => {
+describe('getProjectsSection', () => {
     beforeEach(() => {
         vi.clearAllMocks()
     })
@@ -33,18 +35,22 @@ describe('getCoolProjectsSection', () => {
         }
         mockSanityClientFetch.mockResolvedValue(mockData)
 
-        const { getCoolProjectsSection } = await import('@/sanity/api/get-cool-projects-section')
-        const result = await runSanityService(getCoolProjectsSection)
+        const { getProjectsSection } = await import('@/sanity/api/get-projects-section')
+        const result = await SanityRuntime.runPromise(getProjectsSection)
 
         expect(result).toEqual(mockData)
-        expect(mockSanityClientFetch).toHaveBeenCalledWith('mock-cool-projects-query', {})
+        expect(mockSanityClientFetch).toHaveBeenCalledWith(
+            'mock-projects-query',
+            {},
+            expect.anything()
+        )
     })
 
     it('should return null when fetch returns null', async () => {
         mockSanityClientFetch.mockResolvedValue(null)
 
-        const { getCoolProjectsSection } = await import('@/sanity/api/get-cool-projects-section')
-        const result = await runSanityService(getCoolProjectsSection)
+        const { getProjectsSection } = await import('@/sanity/api/get-projects-section')
+        const result = await SanityRuntime.runPromise(getProjectsSection)
 
         expect(result).toBeNull()
     })
@@ -52,15 +58,15 @@ describe('getCoolProjectsSection', () => {
     it('should return null and log error when fetch fails', async () => {
         mockSanityClientFetch.mockRejectedValue(new Error('Network error'))
 
-        const { getCoolProjectsSection } = await import('@/sanity/api/get-cool-projects-section')
+        const { getProjectsSection } = await import('@/sanity/api/get-projects-section')
         const { Logger } = await import('@/lib/logger')
-        const result = await runSanityService(getCoolProjectsSection)
+        const result = await SanityRuntime.runPromise(getProjectsSection)
 
         expect(result).toBeNull()
         expect(Logger).toHaveBeenCalledWith(
             expect.objectContaining({
                 level: 'error',
-                context: expect.stringContaining('getCoolProjectsSection'),
+                context: expect.stringContaining('getProjectsSection'),
             })
         )
     })

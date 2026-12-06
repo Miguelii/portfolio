@@ -7,10 +7,10 @@ import { AuthorHeader } from '@/components/author-header'
 import { WritingBody } from '@/components/writing-body'
 import { getWritingPost } from '@/sanity/api/get-writing-post'
 import { getWritingPosts } from '@/sanity/api/get-writing-posts'
-import { runSanityService } from '@/sanity/lib/sanity-service'
+import { SanityRuntime } from '@/sanity/lib/sanity-service'
 import { formatLongDate } from '@/lib/utils'
 
-// sanityClientFetch controls the revalidate time; posts published after the build render on first request
+// SanityService controls the revalidate time; posts published after the build render on first request
 export const dynamic = 'force-static'
 
 const WRITING_PATH = '/writing'
@@ -20,13 +20,13 @@ const WEBSITE_URL = ClientEnv.NEXT_PUBLIC_VERCEL_URL
 type Props = PageProps<'/writing/[slug]'>
 
 export async function generateStaticParams() {
-    const posts = await runSanityService(getWritingPosts)
+    const posts = await SanityRuntime.runPromise(getWritingPosts)
     return posts.flatMap((post) => (post.slug ? [{ slug: post.slug }] : []))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params
-    const post = await runSanityService(getWritingPost(slug))
+    const post = await SanityRuntime.runPromise(getWritingPost(slug))
 
     if (!post) return {}
 
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WritingPostPage({ params }: Props) {
     const { slug } = await params
-    const post = await runSanityService(getWritingPost(slug))
+    const post = await SanityRuntime.runPromise(getWritingPost(slug))
 
     if (!post) notFound()
 

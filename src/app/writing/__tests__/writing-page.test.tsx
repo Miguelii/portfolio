@@ -4,8 +4,10 @@ import WritingPage from '@/app/writing/page'
 
 const mockSanityClientFetch = vi.fn()
 
-vi.mock('@/sanity/lib/client', () => ({
-    sanityClientFetch: (...args: unknown[]) => mockSanityClientFetch(...args),
+vi.mock('next-sanity', () => ({
+    createClient: () => ({
+        fetch: (...args: unknown[]) => mockSanityClientFetch(...args),
+    }),
 }))
 
 vi.mock('@/env/client', () => ({
