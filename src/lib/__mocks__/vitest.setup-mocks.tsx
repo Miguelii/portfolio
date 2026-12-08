@@ -9,3 +9,10 @@ vi.mock('next/link', () => ({
 vi.mock('next/navigation', () => ({
     usePathname: () => '/',
 }))
+
+// The App Router runs on React canary, which exports ViewTransition; tests run on stable React,
+// which doesn't, so it renders its children as a browser without View Transitions would
+vi.mock('react', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('react')>()),
+    ViewTransition: ({ children }: React.PropsWithChildren) => children,
+}))

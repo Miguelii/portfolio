@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { ClientEnv } from '@/env/client'
 import { BreadcrumbSchema } from '@/components/structured-data'
 import { AuthorHeader } from '@/components/author-header'
+import { PageTransition } from '@/components/page-transition'
 import { WritingBody } from '@/components/writing-body'
 import { getWritingPost } from '@/sanity/api/get-writing-post'
 import { getWritingPosts } from '@/sanity/api/get-writing-posts'
@@ -69,9 +70,9 @@ export default async function WritingPostPage({ params }: Props) {
                 ]}
             />
 
-            <>
-                <AuthorHeader linkToHome />
+            <AuthorHeader linkToHome />
 
+            <PageTransition>
                 <article>
                     <div className="mb-10 flex flex-col">
                         <h1 className="text-pretty font-medium text-primary">{post.title}</h1>
@@ -94,7 +95,7 @@ export default async function WritingPostPage({ params }: Props) {
                         ← All writing
                     </Link>
                 </footer>
-            </>
+            </PageTransition>
         </>
     )
 }

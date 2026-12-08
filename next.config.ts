@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
             'sanity',
         ],
         inlineCss: true,
+        // React's <ViewTransition> for page transitions (see components/page-transition)
+        viewTransition: true,
     },
     images: {
         minimumCacheTTL: 31536000, // 365 days

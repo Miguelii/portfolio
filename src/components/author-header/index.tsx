@@ -14,7 +14,11 @@ type Props = Readonly<{
 
 export function AuthorHeader({ linkToHome = false, className }: Props) {
     return (
-        <header className={cn('flex flex-col items-start', className)}>
+        // Named so page transitions leave it out of the content snapshots and it stays still (globals.css)
+        <header
+            className={cn('flex flex-col items-start', className)}
+            style={{ viewTransitionName: 'author-header' }}
+        >
             {linkToHome ? (
                 <Link
                     className="font-medium text-primary transition-opacity hover:opacity-80"
