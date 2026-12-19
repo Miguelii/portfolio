@@ -67,7 +67,7 @@ export default async function WritingPage() {
                                     prefetch={false}
                                     href={`${PATH}/${post.slug}`}
                                 >
-                                    <span className="underline text-pretty text-primary/90 transition-colors group-hover:text-primary">
+                                    <span className="hover:underline text-pretty text-primary/90 transition-colors group-hover:text-primary">
                                         {post.title}
                                     </span>
                                     {post.publishedAt && (
