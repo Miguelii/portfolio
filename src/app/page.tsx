@@ -39,7 +39,7 @@ function TodaySection({
     return (
         <section className="flex flex-col gap-5">
             <h2 className="text-primary font-medium">Today</h2>
-            <div className="flex flex-col gap-6 text-pretty text-neutral">
+            <div className="flex flex-col gap-2 text-pretty text-neutral">
                 {paragraphs.map((paragraph) => (
                     <PortableText
                         key={paragraph.id}
@@ -126,14 +126,14 @@ function WritingSection() {
         <section className="flex flex-col gap-5">
             <h2 className="text-primary font-medium">Writing</h2>
             <span className="text-pretty text-neutral">
-                I write about React, Next.js and building for the web.{' '}
+                Sometimes I write about React and Next.js,{' '}
                 <Link
                     className="font-bold underline"
                     aria-label="read my writing"
                     prefetch={false}
                     href="/writing"
                 >
-                    Read the posts.
+                    read the posts.
                 </Link>
             </span>
         </section>
