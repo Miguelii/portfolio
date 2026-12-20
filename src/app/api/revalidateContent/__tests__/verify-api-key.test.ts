@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { Effect, Exit } from 'effect'
+import { Effect } from 'effect'
 import { verifyApiKey } from '../verify-api-key'
 
 vi.mock('server-only', () => ({}))
@@ -28,8 +28,8 @@ describe('verifyApiKey', () => {
         ['empty expected key', 'secret', ''],
         ['both keys null', null, null],
     ])('should fail for %s', (_, apiKey, expected) => {
-        const exit = Effect.runSyncExit(verifyApiKey(apiKey, expected))
+        const error = verifyApiKey(apiKey, expected).pipe(Effect.flip, Effect.runSync)
 
-        expect(Exit.isFailure(exit)).toBe(true)
+        expect(error._tag).toBe('ApiKeyConfigurationError')
     })
 })
