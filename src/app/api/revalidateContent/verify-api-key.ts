@@ -4,33 +4,31 @@ import { timingSafeEqual } from 'node:crypto'
 import { Effect } from 'effect'
 import { DataDefaultTaggedError } from '@/lib/data-tagged-errors'
 
-class ApiKeyError extends DataDefaultTaggedError('ApiKeyError') {}
+class ApiKeyConfigurationError extends DataDefaultTaggedError('ApiKeyConfigurationError') {}
 
 /**
- * Compares an API key against an expected value using a timing-safe comparison
- * to prevent timing attacks.
- *
- * @param apiKey - The API key to verify.
- * @param expected - The expected API key value.
+ * Verifies an API key using a timing-safe comparison.
  */
 export function verifyApiKey(
     apiKey: string | null,
     expected: string | null
-): Effect.Effect<boolean, ApiKeyError> {
+): Effect.Effect<boolean, ApiKeyConfigurationError> {
     return Effect.gen(function* () {
-        if (!apiKey)
-            yield* Effect.fail(
-                new ApiKeyError({ cause: 'Invalid Request', message: 'API key missing' })
+        if (!expected) {
+            return yield* Effect.fail(
+                new ApiKeyConfigurationError({
+                    cause: 'Missing API key configuration',
+                })
             )
+        }
 
-        if (!expected)
-            yield* Effect.fail(
-                new ApiKeyError({ cause: 'Invalid Request', message: 'Expected key missing' })
-            )
+        if (!apiKey) return false
 
-        if (apiKey!.length !== expected!.length)
-            yield* Effect.fail(new ApiKeyError({ cause: 'Keys Mismatch' }))
+        const providedKey = Buffer.from(apiKey)
+        const expectedKey = Buffer.from(expected)
 
-        return timingSafeEqual(Buffer.from(apiKey!), Buffer.from(expected!))
+        if (providedKey.length !== expectedKey.length) return false
+
+        return timingSafeEqual(providedKey, expectedKey)
     })
 }

@@ -5,33 +5,31 @@ import { verifyApiKey } from '../verify-api-key'
 vi.mock('server-only', () => ({}))
 
 describe('verifyApiKey', () => {
-    it('should succeed with true for matching keys', () => {
+    it('should return true for matching keys', () => {
         const result = Effect.runSync(verifyApiKey('my-secret-key', 'my-secret-key'))
+
         expect(result).toBe(true)
     })
 
-    it('should succeed with false for different keys of same length', () => {
-        const result = Effect.runSync(verifyApiKey('aaaa-bbbb-cccc', 'xxxx-yyyy-zzzz'))
+    it.each([
+        ['different keys of the same length', 'aaaa-bbbb-cccc', 'xxxx-yyyy-zzzz'],
+        ['keys of different lengths', 'short', 'much-longer-key'],
+        ['empty API key', '', 'secret'],
+        ['null API key', null, 'secret'],
+        ['different byte lengths', 'é', 'a'],
+    ])('should return false for %s', (_, apiKey, expected) => {
+        const result = Effect.runSync(verifyApiKey(apiKey, expected))
+
         expect(result).toBe(false)
     })
 
-    it('should fail for keys of different lengths', () => {
-        const exit = Effect.runSyncExit(verifyApiKey('short', 'much-longer-key'))
-        expect(Exit.isFailure(exit)).toBe(true)
-    })
+    it.each([
+        ['null expected key', 'secret', null],
+        ['empty expected key', 'secret', ''],
+        ['both keys null', null, null],
+    ])('should fail for %s', (_, apiKey, expected) => {
+        const exit = Effect.runSyncExit(verifyApiKey(apiKey, expected))
 
-    it('should fail for empty key', () => {
-        const exit = Effect.runSyncExit(verifyApiKey('', 'secret'))
-        expect(Exit.isFailure(exit)).toBe(true)
-    })
-
-    it('should fail for null key', () => {
-        const exit = Effect.runSyncExit(verifyApiKey(null, 'secret'))
-        expect(Exit.isFailure(exit)).toBe(true)
-    })
-
-    it('should fail for both null', () => {
-        const exit = Effect.runSyncExit(verifyApiKey(null, null))
         expect(Exit.isFailure(exit)).toBe(true)
     })
 })

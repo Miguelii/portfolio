@@ -10,35 +10,41 @@ import { verifyApiKey } from './verify-api-key'
 
 export const dynamic = 'force-dynamic'
 
-class UnauthorizedError extends DataDefaultTaggedError('UnauthorizedError') {}
+class RevalidationError extends DataDefaultTaggedError('RevalidationError') {}
 
-export async function POST(request: NextRequest): Promise<NextResponse> {
-    return Effect.runPromise(
-        Effect.gen(function* () {
-            const apiKey = request.headers.get('x-api-key')
+const revalidateContent = Effect.try({
+    try: () => {
+        revalidateTag(SANITY_CACHE_TAG, 'max')
+        revalidatePath(HOME_PAGE_URL, 'layout')
+    },
+    catch: (cause) => new RevalidationError({ cause }),
+})
 
-            const isAuthorized = yield* verifyApiKey(
-                apiKey,
-                ServerEnv.NEXT_UPDATE_CONTENT_SECRET_KEY
-            ).pipe(Effect.mapError((error) => new UnauthorizedError({ cause: error })))
+export function POST(request: NextRequest): Promise<NextResponse> {
+    return Effect.gen(function* () {
+        const apiKey = request.headers.get('x-api-key')
 
-            if (!isAuthorized) {
-                return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-            }
+        const isAuthorized = yield* verifyApiKey(apiKey, ServerEnv.NEXT_UPDATE_CONTENT_SECRET_KEY)
 
-            revalidateTag(SANITY_CACHE_TAG, 'max')
-            revalidatePath(HOME_PAGE_URL, 'layout')
+        if (!isAuthorized) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
 
-            return NextResponse.json({ status: 200 })
-        }).pipe(
-            Effect.catchAll((error) => {
+        yield* revalidateContent
+
+        return NextResponse.json({ status: 200 })
+    }).pipe(
+        Effect.catch((error) =>
+            Effect.sync(() => {
                 Logger({
                     level: 'error',
                     error,
                     context: `revalidateContent [${error._tag}]`,
                 })
-                return Effect.succeed(NextResponse.json({ status: 503 }))
+
+                return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
             })
-        )
+        ),
+        Effect.runPromise
     )
 }

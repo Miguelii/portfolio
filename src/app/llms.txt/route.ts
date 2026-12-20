@@ -73,7 +73,7 @@ export async function GET(): Promise<Response> {
                 headers: { 'Content-Type': 'text/plain; charset=utf-8' },
             })
         }).pipe(
-            Effect.catchAllDefect((defect) => {
+            Effect.catchDefect((defect) => {
                 Logger({
                     level: 'error',
                     error: defect,

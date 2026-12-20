@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { Effect, ManagedRuntime } from 'effect'
+import { Context, Effect, Layer, ManagedRuntime } from 'effect'
 import { createClient, type QueryParams } from 'next-sanity'
 import { ClientEnv } from '@/env/client'
 import { DataDefaultTaggedError } from '@/lib/data-tagged-errors'
@@ -28,16 +28,24 @@ const client = createClient({
     useCdn: false,
 })
 
-export class SanityService extends Effect.Service<SanityService>()('SanityService', {
-    effect: Effect.sync(() => ({
+export class SanityService extends Context.Service<
+    SanityService,
+    {
         /** Runs a GROQ query with the shared revalidate time and cache tag */
-        fetch: <T>(query: string, params: QueryParams = {}): Effect.Effect<T, SanityFetchError> =>
-            Effect.tryPromise({
-                try: () => client.fetch<T>(query, params, fetchOptions),
-                catch: (error) => new SanityFetchError({ cause: error }),
-            }),
-    })),
-}) {}
+        readonly fetch: <T>(
+            query: string,
+            params?: QueryParams
+        ) => Effect.Effect<T, SanityFetchError>
+    }
+>()('SanityService') {}
+
+const SanityServiceLive = Layer.succeed(SanityService, {
+    fetch: <T>(query: string, params: QueryParams = {}): Effect.Effect<T, SanityFetchError> =>
+        Effect.tryPromise({
+            try: () => client.fetch<T>(query, params, fetchOptions),
+            catch: (error) => new SanityFetchError({ cause: error }),
+        }),
+})
 
 /** Runs Effects that need `SanityService`; the layer is built once and reused */
-export const SanityRuntime = ManagedRuntime.make(SanityService.Default)
+export const SanityRuntime = ManagedRuntime.make(SanityServiceLive)

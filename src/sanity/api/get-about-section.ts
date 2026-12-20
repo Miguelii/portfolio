@@ -15,19 +15,21 @@ export type AboutSectionDTO = {
     }>
 } | null
 
-export const getAboutSection: Effect.Effect<AboutSectionDTO, never, SanityService> = Effect.gen(
-    function* () {
-        const { fetch } = yield* SanityService
-        return yield* fetch<AboutSectionDTO>(ABOUT_SECTION_GROQ).pipe(
-            Effect.map((data) => data ?? null),
-            Effect.catchAll((error) => {
+export const getAboutSection = Effect.gen(function* () {
+    const { fetch } = yield* SanityService
+
+    return yield* fetch<AboutSectionDTO>(ABOUT_SECTION_GROQ).pipe(
+        Effect.map((data) => data ?? null),
+        Effect.catch((error) =>
+            Effect.sync(() => {
                 Logger({
                     level: 'error',
                     error,
                     context: `getAboutSection [${error._tag}]`,
                 })
-                return Effect.succeed(null)
+
+                return null
             })
         )
-    }
-)
+    )
+})

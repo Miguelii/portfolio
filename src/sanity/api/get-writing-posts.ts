@@ -14,19 +14,20 @@ type WritingPostsDTO = Array<{
     summary: WritingPost['summary']
 }>
 
-export const getWritingPosts: Effect.Effect<WritingPostsDTO, never, SanityService> = Effect.gen(
-    function* () {
-        const { fetch } = yield* SanityService
-        return yield* fetch<WritingPostsDTO | null>(WRITING_POSTS_GROQ).pipe(
-            Effect.map((data) => data ?? []),
-            Effect.catchAll((error) => {
+export const getWritingPosts = Effect.gen(function* () {
+    const { fetch } = yield* SanityService
+
+    return yield* fetch<WritingPostsDTO | null>(WRITING_POSTS_GROQ).pipe(
+        Effect.map((data) => data ?? []),
+        Effect.catch((error) =>
+            Effect.sync(() => {
                 Logger({
                     level: 'error',
                     error,
                     context: `getWritingPosts [${error._tag}]`,
                 })
-                return Effect.succeed([])
+                return []
             })
         )
-    }
-)
+    )
+})

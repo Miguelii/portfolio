@@ -16,18 +16,21 @@ type WritingPostDTO = {
     body: WritingPost['body']
 } | null
 
-export const getWritingPost = (slug: string): Effect.Effect<WritingPostDTO, never, SanityService> =>
+export const getWritingPost = (slug: string) =>
     Effect.gen(function* () {
         const { fetch } = yield* SanityService
+
         return yield* fetch<WritingPostDTO>(WRITING_POST_GROQ, { slug }).pipe(
             Effect.map((data) => data ?? null),
-            Effect.catchAll((error) => {
-                Logger({
-                    level: 'error',
-                    error,
-                    context: `getWritingPost [${error._tag}]`,
+            Effect.catch((error) =>
+                Effect.sync(() => {
+                    Logger({
+                        level: 'error',
+                        error,
+                        context: `getWritingPost [${error._tag}]`,
+                    })
+                    return null
                 })
-                return Effect.succeed(null)
-            })
+            )
         )
     })
