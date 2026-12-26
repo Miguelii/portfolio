@@ -3,20 +3,43 @@
 import { cn } from 'cn'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { ProjectVideo } from '@/components/projects-section/project-video'
+import {
+    readProjectsViewCookie,
+    writeProjectsViewCookie,
+    type ProjectsView,
+} from '@/lib/projects-view'
 import type { ProjectsSectionDTO } from '@/sanity/api/get-projects-section'
 
 type ProjectDTO = NonNullable<NonNullable<ProjectsSectionDTO>['projects']>[number]
 
 type Project = ProjectDTO & { name: string; url: string }
 
-type View = 'list' | 'grid'
+type Props = Readonly<{
+    projects: ProjectDTO[]
+    /** The view this page was rendered with on the server */
+    initialView: ProjectsView
+}>
 
-type Props = Readonly<{ projects: ProjectDTO[] }>
+// The cookie is only read when rendering, there is nothing to listen to
+const subscribeToNothing = () => () => {}
 
-export function ProjectsSection({ projects }: Props) {
-    const [view, setView] = useState<View>('grid')
+export function ProjectsSection({ projects, initialView }: Props) {
+    // Navigating back can reuse a page fetched before the choice changed, so the cookie wins
+    const savedView = useSyncExternalStore(
+        subscribeToNothing,
+        readProjectsViewCookie,
+        () => initialView
+    )
+    // Kept in state too, so the toggle still works with cookies blocked
+    const [chosenView, setChosenView] = useState<ProjectsView | null>(null)
+    const view = chosenView ?? savedView
+
+    const changeView = (newView: ProjectsView) => {
+        setChosenView(newView)
+        writeProjectsViewCookie(newView)
+    }
 
     const validProjects = projects.flatMap((project) => {
         const { name, url } = project
@@ -29,7 +52,7 @@ export function ProjectsSection({ projects }: Props) {
         <section className="flex flex-col gap-5">
             <div className="flex items-center justify-between">
                 <h2 className="text-primary font-medium">Cool projects</h2>
-                <ViewToggle view={view} onChange={setView} />
+                <ViewToggle view={view} onChange={changeView} />
             </div>
             <ul
                 // Remounts on change so the new view fades in
@@ -144,7 +167,10 @@ function ProjectIcon({
     )
 }
 
-function ViewToggle({ view, onChange }: Readonly<{ view: View; onChange: (view: View) => void }>) {
+function ViewToggle({
+    view,
+    onChange,
+}: Readonly<{ view: ProjectsView; onChange: (view: ProjectsView) => void }>) {
     return (
         <div className="flex items-center gap-1" role="group" aria-label="Projects view">
             <ViewButton label="List view" active={view === 'list'} onClick={() => onChange('list')}>

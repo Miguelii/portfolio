@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ProjectsSection } from '@/components/projects-section'
 
@@ -19,6 +20,7 @@ let setVisible: (isIntersecting: boolean) => void = () => {}
 
 beforeEach(() => {
     vi.clearAllMocks()
+    document.cookie = 'projects-view=; path=/; max-age=0'
     reducedMotion = false
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(play)
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(pause)
@@ -42,7 +44,7 @@ afterEach(() => {
 
 describe('ProjectsSection', () => {
     it('should start in grid view with the video', () => {
-        const { container } = render(<ProjectsSection projects={[project]} />)
+        const { container } = render(<ProjectsSection initialView="grid" projects={[project]} />)
 
         expect(screen.getByRole('button', { name: 'Grid view' })).toHaveAttribute(
             'aria-pressed',
@@ -53,7 +55,7 @@ describe('ProjectsSection', () => {
     })
 
     it('should switch to list view, without video, and back', () => {
-        const { container } = render(<ProjectsSection projects={[project]} />)
+        const { container } = render(<ProjectsSection initialView="grid" projects={[project]} />)
 
         fireEvent.click(screen.getByRole('button', { name: 'List view' }))
         expect(screen.getByRole('button', { name: 'List view' })).toHaveAttribute(
@@ -71,6 +73,7 @@ describe('ProjectsSection', () => {
     it('should show the initial and no video when the media is missing', () => {
         const { container } = render(
             <ProjectsSection
+                initialView="grid"
                 projects={[{ ...project, iconUrl: null, videoUrl: null, color: null }]}
             />
         )
@@ -81,14 +84,14 @@ describe('ProjectsSection', () => {
 
     it('should skip projects without a url and render nothing when none is left', () => {
         const { container } = render(
-            <ProjectsSection projects={[{ ...project, url: undefined }]} />
+            <ProjectsSection initialView="grid" projects={[{ ...project, url: undefined }]} />
         )
 
         expect(container).toBeEmptyDOMElement()
     })
 
     it('should play the video only while it is visible', () => {
-        render(<ProjectsSection projects={[project]} />)
+        render(<ProjectsSection initialView="grid" projects={[project]} />)
         expect(play).not.toHaveBeenCalled()
 
         act(() => setVisible(true))
@@ -100,9 +103,41 @@ describe('ProjectsSection', () => {
 
     it('should not play the video with reduced motion', () => {
         reducedMotion = true
-        render(<ProjectsSection projects={[project]} />)
+        render(<ProjectsSection initialView="grid" projects={[project]} />)
 
         act(() => setVisible(true))
         expect(play).not.toHaveBeenCalled()
+    })
+
+    it('should save the choice and use it when the page is opened again', () => {
+        const { unmount } = render(<ProjectsSection initialView="grid" projects={[project]} />)
+        fireEvent.click(screen.getByRole('button', { name: 'List view' }))
+        expect(document.cookie).toContain('projects-view=list')
+        unmount()
+
+        // As when navigating back to a page fetched before the choice
+        render(<ProjectsSection initialView="grid" projects={[project]} />)
+        expect(screen.getByRole('button', { name: 'List view' })).toHaveAttribute(
+            'aria-pressed',
+            'true'
+        )
+    })
+
+    it('should render the given view on the server', () => {
+        const html = renderToString(<ProjectsSection initialView="list" projects={[project]} />)
+
+        expect(html).not.toContain('<video')
+        expect(html).toContain('RoxCoach')
+    })
+
+    it('should still switch views when cookies are blocked', () => {
+        vi.spyOn(document, 'cookie', 'get').mockReturnValue('')
+        render(<ProjectsSection initialView="grid" projects={[project]} />)
+
+        fireEvent.click(screen.getByRole('button', { name: 'List view' }))
+        expect(screen.getByRole('button', { name: 'List view' })).toHaveAttribute(
+            'aria-pressed',
+            'true'
+        )
     })
 })
