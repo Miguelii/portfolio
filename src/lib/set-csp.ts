@@ -36,6 +36,7 @@ const generateCSP = () => {
             'unsafe-inline' ${scriptEvalDirective};
         img-src 'self'
             https://www.google.pt
+            https://cdn.sanity.io
             https://*.googlesyndication.com
             https://*.adtrafficquality.google
             blob: data:
@@ -47,7 +48,8 @@ const generateCSP = () => {
             https://*.adtrafficquality.google
             https://*.googlesyndication.com;
         object-src 'none';
-        media-src 'self';
+        media-src 'self'
+            https://cdn.sanity.io;
         base-uri 'self';
         connect-src 'self'
             https://*.google.com

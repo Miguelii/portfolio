@@ -67,6 +67,20 @@ export type Slug = {
     source?: string
 }
 
+export type SanityImageAssetReference = {
+    _ref: string
+    _type: 'reference'
+    _weak?: boolean
+    [internalGroqTypeReferenceTo]?: 'sanity.imageAsset'
+}
+
+export type SanityFileAssetReference = {
+    _ref: string
+    _type: 'reference'
+    _weak?: boolean
+    [internalGroqTypeReferenceTo]?: 'sanity.fileAsset'
+}
+
 export type CoolProjectsSection = {
     _id: string
     _type: 'coolProjectsSection'
@@ -77,9 +91,38 @@ export type CoolProjectsSection = {
         name?: string
         description?: string
         url?: string
+        icon?: {
+            asset?: SanityImageAssetReference
+            media?: unknown
+            hotspot?: SanityImageHotspot
+            crop?: SanityImageCrop
+            _type: 'image'
+        }
+        video?: {
+            asset?: SanityFileAssetReference
+            media?: unknown
+            _type: 'file'
+        }
+        color?: string
         _type: 'project'
         _key: string
     }>
+}
+
+export type SanityImageCrop = {
+    _type: 'sanity.imageCrop'
+    top?: number
+    bottom?: number
+    left?: number
+    right?: number
+}
+
+export type SanityImageHotspot = {
+    _type: 'sanity.imageHotspot'
+    x?: number
+    y?: number
+    height?: number
+    width?: number
 }
 
 export type AboutSection = {
@@ -151,22 +194,6 @@ export type SanityImageMetadata = {
     isOpaque?: boolean
 }
 
-export type SanityImageHotspot = {
-    _type: 'sanity.imageHotspot'
-    x?: number
-    y?: number
-    height?: number
-    width?: number
-}
-
-export type SanityImageCrop = {
-    _type: 'sanity.imageCrop'
-    top?: number
-    bottom?: number
-    left?: number
-    right?: number
-}
-
 export type SanityFileAsset = {
     _id: string
     _type: 'sanity.fileAsset'
@@ -230,14 +257,16 @@ export type AllSanitySchemaTypes =
     | WritingPost
     | Code
     | Slug
+    | SanityImageAssetReference
+    | SanityFileAssetReference
     | CoolProjectsSection
+    | SanityImageCrop
+    | SanityImageHotspot
     | AboutSection
     | SanityImagePaletteSwatch
     | SanityImagePalette
     | SanityImageDimensions
     | SanityImageMetadata
-    | SanityImageHotspot
-    | SanityImageCrop
     | SanityFileAsset
     | SanityAssetSourceData
     | SanityImageAsset

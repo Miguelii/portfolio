@@ -1,7 +1,11 @@
 import 'server-only'
 
 import { PROJECTS_SECTION_GROQ } from '@/sanity/queries/projects-section.groq'
-import type { CoolProjectsSection as ProjectsSection } from '@/sanity/generated/sanity.types'
+import type {
+    CoolProjectsSection as ProjectsSection,
+    SanityFileAsset,
+    SanityImageAsset,
+} from '@/sanity/generated/sanity.types'
 import { Effect } from 'effect'
 import { Logger } from '@/lib/logger'
 import { SanityService } from '@/sanity/lib/sanity-service'
@@ -14,6 +18,9 @@ export type ProjectsSectionDTO = {
         name: Project['name']
         description: Project['description']
         url: Project['url']
+        color: Project['color'] | null
+        iconUrl: SanityImageAsset['url'] | null
+        videoUrl: SanityFileAsset['url'] | null
     }> | null
 } | null
 

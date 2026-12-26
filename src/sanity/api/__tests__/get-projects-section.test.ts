@@ -30,6 +30,9 @@ describe('getProjectsSection', () => {
                     name: 'Tiny CLI',
                     description: 'A small tool',
                     url: 'https://github.com/Miguelii/tiny-cli',
+                    color: '#1346e7',
+                    iconUrl: 'https://cdn.sanity.io/images/p/d/icon.svg',
+                    videoUrl: null,
                 },
             ],
         }

@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
     },
     images: {
         minimumCacheTTL: 31536000, // 365 days
+        remotePatterns: [new URL('https://cdn.sanity.io/images/**')],
     },
     headers() {
         return [

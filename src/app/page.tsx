@@ -1,10 +1,11 @@
 import { PortableText } from '@portabletext/react'
 import { type AboutSectionDTO, getAboutSection } from '@/sanity/api/get-about-section'
-import { type ProjectsSectionDTO, getProjectsSection } from '@/sanity/api/get-projects-section'
+import { getProjectsSection } from '@/sanity/api/get-projects-section'
 import { SanityRuntime } from '@/sanity/lib/sanity-service'
 import Link from 'next/link'
 import { AuthorHeader } from '@/components/author-header'
 import { PageTransition } from '@/components/page-transition'
+import { ProjectsSection } from '@/components/projects-section'
 import { GITHUB_URL, LINKEDIN_URL } from '@/lib/constants'
 import { replaceTextWithWorkYears } from '@/lib/utils'
 
@@ -26,7 +27,18 @@ export default async function HomePage() {
                 <AuthorHeader />
                 <TodaySection paragraphs={about?.paragraphs ?? []} />
                 <WritingSection />
-                <ProjectsSection projects={projectsSection?.projects ?? []} />
+                <ProjectsSection
+                    projects={(projectsSection?.projects ?? []).map((p, i) =>
+                        i === 0
+                            ? {
+                                  ...p,
+                                  color: '#1346e7',
+                                  iconUrl: '/favicon.ico',
+                                  videoUrl: '/tmp-preview-test.mp4',
+                              }
+                            : p
+                    )}
+                />
                 <MoreSection />
             </main>
         </PageTransition>
@@ -47,38 +59,6 @@ function TodaySection({
                     />
                 ))}
             </div>
-        </section>
-    )
-}
-
-function ProjectsSection({
-    projects,
-}: Readonly<{ projects: NonNullable<NonNullable<ProjectsSectionDTO>['projects']> }>) {
-    const validProjects = projects.flatMap(({ id, name, description, url }) =>
-        name && url ? [{ id, name, description, url }] : []
-    )
-
-    if (validProjects.length === 0) return null
-
-    return (
-        <section className="flex flex-col gap-5">
-            <h2 className="text-primary font-medium">Cool projects</h2>
-            <ul className="flex flex-col gap-2">
-                {validProjects.map((project) => (
-                    <li key={project.id} className="text-pretty text-neutral">
-                        <Link
-                            className="font-bold underline"
-                            prefetch={false}
-                            target="_blank"
-                            rel="noreferrer"
-                            href={project.url}
-                        >
-                            {project.name}
-                        </Link>{' '}
-                        — {project.description}
-                    </li>
-                ))}
-            </ul>
         </section>
     )
 }
