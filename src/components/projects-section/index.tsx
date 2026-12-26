@@ -93,7 +93,7 @@ function ProjectCard({ project }: Readonly<{ project: Project }>) {
             </div>
             <div className="px-1 pt-2">
                 <p className="truncate text-primary">{name}</p>
-                <p className="truncate text-neutral">{description}</p>
+                <p className="text-neutral">{description}</p>
             </div>
         </>
     )
@@ -122,7 +122,7 @@ function ProjectIcon({
     return (
         <span
             className={cn(
-                'grid shrink-0 place-items-center bg-white font-medium text-primary',
+                'grid shrink-0 place-items-center overflow-hidden bg-white font-medium text-primary',
                 isLarge
                     ? 'size-16 rounded-2xl text-2xl'
                     : 'size-10 rounded-xl border border-divider'
@@ -131,11 +131,11 @@ function ProjectIcon({
         >
             {iconUrl ? (
                 <Image
-                    className={cn('object-contain', isLarge ? 'size-9' : 'size-6')}
+                    className="size-full object-cover"
                     src={iconUrl}
                     alt=""
-                    width={36}
-                    height={36}
+                    width={64}
+                    height={64}
                 />
             ) : (
                 name.charAt(0).toUpperCase()

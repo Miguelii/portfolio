@@ -27,18 +27,7 @@ export default async function HomePage() {
                 <AuthorHeader />
                 <TodaySection paragraphs={about?.paragraphs ?? []} />
                 <WritingSection />
-                <ProjectsSection
-                    projects={(projectsSection?.projects ?? []).map((p, i) =>
-                        i === 0
-                            ? {
-                                  ...p,
-                                  color: '#1346e7',
-                                  iconUrl: '/favicon.ico',
-                                  videoUrl: '/tmp-preview-test.mp4',
-                              }
-                            : p
-                    )}
-                />
+                <ProjectsSection projects={projectsSection?.projects ?? []} />
                 <MoreSection />
             </main>
         </PageTransition>
